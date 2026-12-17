@@ -1,0 +1,39 @@
+
+name: Build VR Camera Motion
+
+on:
+  workflow_dispatch:
+  push:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.14.3'
+
+      - name: Extract ZIP
+        run: |
+          mkdir source
+          unzip VR_Camera_Motion_Fabric_1.21.11_source.zip -d source
+
+      - name: Build Mod
+        run: gradle build -p source/VR_Camera_Motion_Fabric_1.21.11
+
+      - name: Upload JAR
+        uses: actions/upload-artifact@v4
+        with:
+          name: VR-Camera-Motion
+          path: source/VR_Camera_Motion_Fabric_1.21.11/build/libs/*.jar
