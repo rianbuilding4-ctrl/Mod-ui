@@ -26,12 +26,11 @@ jobs:
           gradle-version: '9.3.1'
 
       - name: Build Mod
-        working-directory: sinecam-26.4
         run: gradle build
 
       - name: Upload JAR
         uses: actions/upload-artifact@v4
         with:
           name: SineCam-26.4
-          path: sinecam-26.4/build/libs/*.jar
+          path: build/libs/*.jar
           if-no-files-found: error
