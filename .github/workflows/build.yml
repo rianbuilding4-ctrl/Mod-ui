@@ -25,12 +25,40 @@ jobs:
         with:
           gradle-version: '9.3.1'
 
+      - name: Find Project
+        id: locate
+        shell: bash
+        run: |
+          BUILD_FILE=$(find . -type f -name build.gradle -print -quit)
+
+          if [ -z "$BUILD_FILE" ]; then
+            ZIP_FILE=$(find . -type f -name '*.zip' -print -quit)
+
+            if [ -n "$ZIP_FILE" ]; then
+              mkdir -p extracted
+              unzip -q "$ZIP_FILE" -d extracted
+            fi
+
+            BUILD_FILE=$(find . -type f -name build.gradle -print -quit)
+          fi
+
+          if [ -z "$BUILD_FILE" ]; then
+            echo "ERROR: build.gradle tidak ditemukan!"
+            find . -maxdepth 4 -type f
+            exit 1
+          fi
+
+          PROJECT_DIR=$(dirname "$BUILD_FILE")
+          echo "dir=$PROJECT_DIR" >> "$GITHUB_OUTPUT"
+          echo "Project ditemukan: $PROJECT_DIR"
+
       - name: Build Mod
         run: gradle build
+        working-directory: ${{ steps.locate.outputs.dir }}
 
       - name: Upload JAR
         uses: actions/upload-artifact@v4
         with:
           name: SineCam-26.4
-          path: build/libs/*.jar
+          path: "**/build/libs/*.jar"
           if-no-files-found: error
