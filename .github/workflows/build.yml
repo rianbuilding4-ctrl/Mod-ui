@@ -12,8 +12,9 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: "9.8.0"
-      - run: gradle build
+            - run: gradle build
+        working-directory: gerakan-layar
       - uses: actions/upload-artifact@v4
         with:
           name: gerakan-layar
-          path: build/libs/*.jar
+          path: gerakan-layar/build/libs/*.jar
