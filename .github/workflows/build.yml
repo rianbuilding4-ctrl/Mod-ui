@@ -13,8 +13,22 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '9.8.0'
+      - name: Cari proyek
+        run: |
+          if [ -z "$(find . -name build.gradle)" ]; then
+            ZIP=$(find . -name '*26*.zip' | head -n 1)
+            [ -n "$ZIP" ] && unzip -o "$ZIP" -d proyek
+          fi
+          DIR=$(find . -name build.gradle -printf '%h\n' | head -n 1)
+          if [ -z "$DIR" ] || [ ! -d "$DIR/src/main/java" ]; then
+            echo "build.gradle atau folder src/main/java tidak ketemu. Isi repo:"
+            find . -type f -not -path './.git/*'
+            exit 1
+          fi
+          echo "DIR=$DIR" >> "$GITHUB_ENV"
       - run: gradle build --stacktrace
+        working-directory: ${{ env.DIR }}
       - uses: actions/upload-artifact@v4
         with:
           name: sinecam-jar
-          path: build/libs/*.jar
+          path: '**/build/libs/*.jar'
