@@ -13,10 +13,10 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout Repository
+      - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Setup Java 25
+      - name: Setup Java
         uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -27,12 +27,28 @@ jobs:
         with:
           gradle-version: '9.2.1'
 
+      - name: Find Project
+        run: |
+          find . -maxdepth 4 \( -name build.gradle -o -name build.gradle.kts \)
+
       - name: Build SineCam
-        run: gradle --no-daemon clean build
+        shell: bash
+        run: |
+          if [ -f build.gradle ] || [ -f build.gradle.kts ]; then
+            DIR="."
+          elif [ -f sinecam-26.4/build.gradle ] || [ -f sinecam-26.4/build.gradle.kts ]; then
+            DIR="sinecam-26.4"
+          else
+            echo "Gradle project not found!"
+            exit 1
+          fi
+
+          cd "$DIR"
+          gradle --no-daemon clean build
 
       - name: Upload JAR
         uses: actions/upload-artifact@v4
         with:
           name: SineCam-26.4
-          path: build/libs/*.jar
+          path: "**/build/libs/*.jar"
           if-no-files-found: error
