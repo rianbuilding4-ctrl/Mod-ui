@@ -15,22 +15,14 @@ jobs:
         with:
           gradle-version: "9.8.0"
 
-      - name: Cari folder proyek
-        id: cari
-        run: |
-          F=$(find . -name build.gradle -not -path './.git/*' | head -n 1)
-          if [ -z "$F" ]; then
-            echo "build.gradle tidak ditemukan di repo"
-            ls -R
-            exit 1
-          fi
-          echo "dir=$(dirname "$F")" >> "$GITHUB_OUTPUT"
+      - name: Ekstrak zip
+        run: unzip -q gerakan-layar-fabric-26.4.zip -d proyek
 
       - name: Build
         run: gradle build
-        working-directory: ${{ steps.cari.outputs.dir }}
+        working-directory: proyek/gerakan-layar
 
       - uses: actions/upload-artifact@v4
         with:
           name: gerakan-layar
-          path: ${{ steps.cari.outputs.dir }}/build/libs/*.jar
+          path: proyek/gerakan-layar/build/libs/*.jar
