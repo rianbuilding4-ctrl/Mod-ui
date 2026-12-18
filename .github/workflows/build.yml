@@ -1,31 +1,38 @@
-name: build
-on: [push, workflow_dispatch]
+
+name: Build SineCam 26.4
+
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
 jobs:
   build:
     runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
 
-      - uses: actions/setup-java@v4
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Setup Java 25
+        uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: 25
+          java-version: '25'
 
-      - uses: gradle/actions/setup-gradle@v4
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: "9.8.0"
+          gradle-version: '9.2.1'
 
-      - name: Ekstrak zip
-        run: unzip -q gerakan-layar-fabric-26.4.zip -d proyek
+      - name: Build SineCam
+        run: gradle --no-daemon clean build
 
-      - name: Perbaiki Mth.clamp (dihapus di 26.4)
-        run: sed -i 's/Mth\.clamp(/Math.clamp(/g' proyek/gerakan-layar/src/main/java/com/example/gerakanlayar/EfekLayar.java
-
-      - name: Build
-        run: gradle build
-        working-directory: proyek/gerakan-layar
-
-      - uses: actions/upload-artifact@v4
+      - name: Upload JAR
+        uses: actions/upload-artifact@v4
         with:
-          name: gerakan-layar
-          path: proyek/gerakan-layar/build/libs/*.jar
+          name: SineCam-26.4
+          path: build/libs/*.jar
+          if-no-files-found: error
