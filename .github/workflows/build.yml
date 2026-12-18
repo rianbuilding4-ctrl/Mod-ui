@@ -18,6 +18,9 @@ jobs:
       - name: Ekstrak zip
         run: unzip -q gerakan-layar-fabric-26.4.zip -d proyek
 
+      - name: Perbaiki Mth.clamp (dihapus di 26.4)
+        run: sed -i 's/Mth\.clamp(/Math.clamp(/g' proyek/gerakan-layar/src/main/java/com/example/gerakanlayar/EfekLayar.java
+
       - name: Build
         run: gradle build
         working-directory: proyek/gerakan-layar
