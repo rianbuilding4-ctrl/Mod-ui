@@ -20,11 +20,11 @@ jobs:
           java-version: 21
 
       # Proyek ini belum punya gradlew, jadi Gradle dipasang oleh action ini.
-      # Loom 1.11 butuh Gradle 8.14 atau lebih baru.
+      # Loom 1.19 butuh Gradle 9.8.0 atau lebih baru.
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: "8.14.3"
+          gradle-version: "9.8.0"
 
       - name: Build
         run: gradle build --no-daemon
