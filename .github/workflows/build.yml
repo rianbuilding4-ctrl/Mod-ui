@@ -1,54 +1,37 @@
-
-name: Build SineCam 26.4
+name: build
 
 on:
   push:
+    branches: [ main, master ]
+  pull_request:
   workflow_dispatch:
-
-permissions:
-  contents: read
 
 jobs:
   build:
     runs-on: ubuntu-latest
-
     steps:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Setup Java
+      - name: Setup JDK 21
         uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: '25'
+          java-version: 21
 
+      # Proyek ini belum punya gradlew, jadi Gradle dipasang oleh action ini.
+      # Loom 1.11 butuh Gradle 8.14 atau lebih baru.
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: '9.2.1'
+          gradle-version: "8.14.3"
 
-      - name: Find Project
-        run: |
-          find . -maxdepth 4 \( -name build.gradle -o -name build.gradle.kts \)
+      - name: Build
+        run: gradle build --no-daemon
 
-      - name: Build SineCam
-        shell: bash
-        run: |
-          if [ -f build.gradle ] || [ -f build.gradle.kts ]; then
-            DIR="."
-          elif [ -f sinecam-26.4/build.gradle ] || [ -f sinecam-26.4/build.gradle.kts ]; then
-            DIR="sinecam-26.4"
-          else
-            echo "Gradle project not found!"
-            exit 1
-          fi
-
-          cd "$DIR"
-          gradle --no-daemon clean build
-
-      - name: Upload JAR
+      - name: Upload jar
         uses: actions/upload-artifact@v4
         with:
-          name: SineCam-26.4
-          path: "**/build/libs/*.jar"
+          name: fakefps-jar
+          path: build/libs/*.jar
           if-no-files-found: error
